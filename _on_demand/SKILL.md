@@ -88,6 +88,14 @@ ondemand:
   triggers:
     request: temporal, temporalio, temporal workflow, temporal activity, durable execution, temporal cloud, temporal cli, temporal server, continue-as-new
   runtime: true
+- name: structlog-skill
+  description: MANDATORY reference for structlog (structured logging for Python) in any project that imports or configures structlog. Use for structlog configuration (dev ConsoleRenderer, production JSON via stdlib ProcessorFormatter), processors, contextvars, exception rendering, testing helpers (capture_logs), typing, and performance. In zx-ecosystem projects (zx.lib, kalib) configuration goes through zx.lib.structlog.configure. Grounded in structlog 26.1.0 source.
+  triggers:
+    any:
+      files: rg -q -m 1 '^\s*(import structlog|from structlog)' -g '*.py'
+      request: structlog, структлог, structured logging python, structlog configure/processors/contextvars, ProcessorFormatter, ConsoleRenderer, merge_contextvars, bind_contextvars, capture_logs, zx.lib.structlog, kalib
+    reason: Project source imports or configures structlog; presence in dependencies alone does not trigger.
+  runtime: true
 ---
 
 # On-Demand Skill Manifest
