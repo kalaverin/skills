@@ -128,3 +128,21 @@ Do not use directories outside our workdir, it's restricted by harness. When you
 - Use Patchloom AST operations for structured or multi-file edits whenever the change can be expressed as an AST operation. If Patchloom cannot express the edit, use the next layer of the `mandatory-tools` ladder and validate the result.
 - Before any bulk or risky replacement, run a dry-run and review the diff. Never apply a blind global replace without review.
 - If the relevant code path spans multiple files, trace the full flow before changing any one file.
+
+## 6. Task Shortcuts (Trigger Phrases)
+
+[ref: #task-shortcuts]
+
+User shortcut phrases map to fixed operational recipes. Match semantically, never by substring. Each shortcut is a standalone workflow with its own recipe; shortcuts never invoke or replace skill reviews — the full `code-review` skill stays a separate, explicitly requested thing. «Сделай бочку» is the lightweight review shortcut.
+
+### 6.1 «Сделай бочку» / «Roll the barrel» — review the last step
+
+[ref: #shortcut-roll-the-barrel]
+
+Meaning: review the last project step.
+
+1. **Collect the diff.** The barrel reviews the most recent project step — committed or not yet committed. Dot-paths (`.serena/`, `.tmp/`, `.kimi/`, …) never count: the agent cares about project changes, not dotfiles or gitignored content. Source: all uncommitted project changes (tracked modifications vs `HEAD` plus untracked files as new-file hunks, diffed against an empty source, so the artifact is one reviewable file); if there are none, the most recent commit with a non-empty project diff. Save to a unique file per run: `.tmp/bochka/<UTC-timestamp>.diff`. The agent picks the exact collection mechanics. If no uncommitted project changes exist and no commit has a project diff, answer «бочка пуста» and stop.
+2. **Self-review.** Review the diff adversarially — with prejudice: hunt for defects assuming the changes are guilty until proven innocent. The author being yourself grants no discounts. Apply `existence-bible` (A1–K5); if the diff touches a language the skill set covers (e.g. `python-lang` for Python), apply that skill too. Record findings with `file:line` anchors (pointing at project source files), severity (HIGH/MEDIUM/LOW), and the violated rule id (A1–K5, or a rule of the applied language skill) where one applies.
+3. **Delegated review.** Launch an `explore` subagent (Reviewer role, explicit model per `subagents-protocol`). The prompt carries no skill contents and no pre-digested diff — only the role framing, the diff file path, and the direct mirror paths — `.kimi/mirror/existence-bible/`, plus the mirror path of the language skill matching the diff's languages, determined by the root agent from the diff before launch, if such a skill exists — with the instruction to read and apply them itself.
+4. **Merge and deliver.** Combine both finding lists, deduplicate, sort by severity, deliver ONE list in chat: findings first (each ≤2 sentences, clickable `file:line` anchors), then residual gaps.
+5. **Read-only.** The barrel reports findings, never fixes them, without a separate approved task.
